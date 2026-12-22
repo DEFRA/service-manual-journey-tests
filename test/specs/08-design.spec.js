@@ -26,7 +26,6 @@ describe('Design System And Tools Verification', () => {
       return true
     })
     if (errors.length > 0) {
-      // eslint-disable-next-line no-console
       console.error('Browser SEVERE logs:', errors)
     }
     expect(errors).toHaveLength(0)
@@ -111,7 +110,6 @@ describe('Design System And Tools Verification', () => {
           })
           done(res.status)
         } catch (err) {
-          // eslint-disable-next-line no-console
           console.warn('fetch failed:', err)
           done(-1)
         }
@@ -165,7 +163,6 @@ describe('Design System And Tools Verification', () => {
     const radioExists = await CookiesPage.acceptRadio.isExisting()
     if (!radioExists) {
       // If analytics section is not present (GTM not configured), skip this test
-      // eslint-disable-next-line no-console
       console.warn(
         'Analytics radios not found; skipping cookie save test (GTM may not be configured)'
       )

@@ -42,7 +42,6 @@ class DesigningContentTypesPage extends Page {
         texts.push(t)
       } catch (err) {
         // Ignore stale/invalid headings
-        // eslint-disable-next-line no-console
         console.warn('Could not read heading text:', err)
       }
     }

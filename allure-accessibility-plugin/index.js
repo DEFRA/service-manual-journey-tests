@@ -12,11 +12,11 @@ allure.api.addTab('accessibility', {
  * /test-suites/test-results/dev/0.8.0/.../index.html
  */
 function getReportsUrl() {
-  var currentUrl = window.location.href
+  const currentUrl = window.location.href
   console.log('[Accessibility Plugin] Current URL:', currentUrl)
 
   // Strip any hash fragment (#accessibility, etc.)
-  var baseUrl = currentUrl.split('#')[0]
+  let baseUrl = currentUrl.split('#')[0]
   console.log('[Accessibility Plugin] After hash strip:', baseUrl)
 
   // Strip query string if present
@@ -34,13 +34,13 @@ function getReportsUrl() {
     baseUrl = baseUrl + '/'
   }
 
-  var reportsUrl = baseUrl + 'reports/index.html'
+  const reportsUrl = baseUrl + 'reports/index.html'
   console.log('[Accessibility Plugin] Final reports URL:', reportsUrl)
   return reportsUrl
 }
 
 function overrideAccessibilityTab() {
-  var accessibilityTab = document.querySelector('a[href="#accessibility"]')
+  const accessibilityTab = document.querySelector('a[href="#accessibility"]')
   if (accessibilityTab) {
     accessibilityTab.addEventListener('click', function (event) {
       event.preventDefault()

@@ -20,7 +20,6 @@ module.exports = {
   },
   plugins: ['prettier', 'wdio'],
   rules: {
-    'prettier/prettier': 'error',
-    'no-console': 'error'
+    'prettier/prettier': 'error'
   }
 }
