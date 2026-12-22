@@ -42,7 +42,6 @@ describe('Delivery Groups Tile Verification', () => {
         done(res.status)
       } catch (err) {
         // network/error -> return -1 (log to aid debugging)
-        /* eslint-disable-next-line no-console */
         console.warn('fetch failed while checking HTTP status:', err)
         done(-1)
       }

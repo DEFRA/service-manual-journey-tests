@@ -90,7 +90,6 @@ describe('Verify Service Manual workflow — Path: /service-manual', () => {
         })
         done(res.status)
       } catch (err) {
-        /* eslint-disable-next-line no-console */
         console.warn('fetch failed while checking HTTP status:', err)
         done(-1)
       }
@@ -144,13 +143,10 @@ describe('Verify Service Manual workflow — Path: /service-manual', () => {
       await tileEl.waitForClickable()
       await tileEl.click()
 
-      // wait a short moment for navigation
-      await browser.pause(500)
-
-      const url = await browser.getUrl()
-      if (!url.includes(href)) {
-        throw new Error(`Expected to navigate to ${href} but arrived at ${url}`)
-      }
+      await browser.waitUntil(
+        async () => (await browser.getUrl()).includes(href),
+        { timeoutMsg: `Expected to navigate to ${href}` }
+      )
 
       // check HTTP status on the landing page
       const status = await browser.executeAsync(async (done) => {
@@ -162,14 +158,13 @@ describe('Verify Service Manual workflow — Path: /service-manual', () => {
           })
           done(res.status)
         } catch (err) {
-          /* eslint-disable-next-line no-console */
           console.warn('fetch failed while checking HTTP status:', err)
           done(-1)
         }
       })
 
       if (status !== 200) {
-        throw new Error(`Unexpected HTTP status ${status} for ${url}`)
+        throw new Error(`Unexpected HTTP status ${status} for ${href}`)
       }
 
       // guard against error/archived H1

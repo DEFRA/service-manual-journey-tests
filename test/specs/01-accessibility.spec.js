@@ -25,7 +25,6 @@ describe('Accessibility Pages And Statements Verification', () => {
       return true
     })
     if (errors.length > 0) {
-      // eslint-disable-next-line no-console
       console.error('Browser SEVERE logs:', errors)
     }
     expect(errors).toHaveLength(0)
@@ -103,7 +102,6 @@ describe('Accessibility Pages And Statements Verification', () => {
           })
           done(res.status)
         } catch (err) {
-          // eslint-disable-next-line no-console
           console.warn('fetch failed:', err)
           done(-1)
         }
@@ -159,7 +157,6 @@ describe('Accessibility Pages And Statements Verification', () => {
           })
           done(res.status)
         } catch (err) {
-          // eslint-disable-next-line no-console
           console.warn('fetch failed:', err)
           done(-1)
         }
