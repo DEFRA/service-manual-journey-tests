@@ -1,6 +1,11 @@
 // import { browser, expect, $, $$ } from '@wdio/globals'
 import { browser, expect } from '@wdio/globals'
 
+import SearchPage from '../page-objects/search.page.js'
+
+// How long the autocomplete list gets to appear before we treat it as absent
+const autocompleteTimeout = 500
+
 describe('Search Input And Results Verification', () => {
   afterEach(async () => {
     try {
@@ -19,7 +24,6 @@ describe('Search Input And Results Verification', () => {
         return true
       })
       if (errors.length > 0) {
-        // eslint-disable-next-line no-console
         console.error('Browser SEVERE logs:', errors)
       }
       expect(errors).toHaveLength(0)
@@ -46,14 +50,13 @@ describe('Search Input And Results Verification', () => {
       await browser.url('/')
       const searchInput = $('#defra-search')
       await searchInput.setValue('T')
-      await browser.pause(500) // Wait to confirm no autocomplete
 
       // Single letter should NOT trigger autocomplete
       const autocompleteList = $(
         '[role="listbox"], .autocomplete__menu, #defra-search__listbox'
       )
       const isListDisplayed = await autocompleteList
-        .isDisplayed()
+        .waitForDisplayed({ timeout: autocompleteTimeout })
         .catch(() => false)
 
       expect(isListDisplayed).toBe(false)
@@ -64,14 +67,13 @@ describe('Search Input And Results Verification', () => {
       await browser.url('/')
       const searchInput = $('#defra-search')
       await searchInput.setValue('To')
-      await browser.pause(500) // Wait for autocomplete to load
 
       // 2+ letters should trigger autocomplete dropdown
       const autocompleteList = $(
         '[role="listbox"], .autocomplete__menu, #defra-search__listbox'
       )
       const isListDisplayed = await autocompleteList
-        .isDisplayed()
+        .waitForDisplayed({ timeout: autocompleteTimeout })
         .catch(() => false)
 
       if (isListDisplayed) {
@@ -88,14 +90,13 @@ describe('Search Input And Results Verification', () => {
       await browser.url('/')
       const searchInput = $('#defra-search')
       await searchInput.setValue('su') // 2 letters to trigger dropdown
-      await browser.pause(500) // Wait for autocomplete dropdown
 
       // Check if autocomplete dropdown appears
       const autocompleteList = $(
         '[role="listbox"], .autocomplete__menu, #defra-search__listbox'
       )
       const isListDisplayed = await autocompleteList
-        .isDisplayed()
+        .waitForDisplayed({ timeout: autocompleteTimeout })
         .catch(() => false)
 
       if (isListDisplayed) {
@@ -107,7 +108,10 @@ describe('Search Input And Results Verification', () => {
 
         if (optionExists) {
           await firstOption.click()
-          await browser.pause(500)
+          await browser.waitUntil(
+            async () => new URL(await browser.getUrl()).pathname !== '/',
+            { timeoutMsg: 'Choosing a suggestion did not open a page' }
+          )
 
           // Should navigate directly to the page (not /search)
           const currentUrl = await browser.getUrl()
@@ -155,7 +159,7 @@ describe('Search Input And Results Verification', () => {
 
       await searchInput.setValue('accessibility')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('accessibility')
 
       await expect(browser).toHaveUrl(/\/search.*q=accessibility/i)
 
@@ -176,7 +180,7 @@ describe('Search Input And Results Verification', () => {
       // Use single letter 's' to avoid dropdown
       await searchInput.setValue('s')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('s')
 
       const results = await $$('.defra-search-results__item')
       expect(results.length).toBeGreaterThan(0)
@@ -203,7 +207,7 @@ describe('Search Input And Results Verification', () => {
       // Use single letter 'r' to avoid dropdown
       await searchInput.setValue('r')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('r')
 
       const firstResult = $('.defra-search-results__item h2 a')
       await expect(firstResult).toBeDisplayed()
@@ -220,7 +224,7 @@ describe('Search Input And Results Verification', () => {
 
       await searchInput.setValue('a')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('a')
 
       await expect(browser).toHaveUrl(/\/search/)
 
@@ -240,7 +244,7 @@ describe('Search Input And Results Verification', () => {
       // Use single letter 'd' to avoid dropdown
       await searchInput.setValue('d')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('d')
 
       // Verify we got results
       const results = await $$('.defra-search-results__item h2 a')
@@ -278,7 +282,7 @@ describe('Search Input And Results Verification', () => {
       // Use single letter to avoid dropdown
       await searchInput.setValue('a')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('a')
 
       const firstResultItem = $('.defra-search-results__item')
       await expect(firstResultItem).toBeDisplayed()
@@ -308,7 +312,7 @@ describe('Search Input And Results Verification', () => {
       // Use single letter to avoid dropdown
       await searchInput.setValue('a')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('a')
 
       const sectionLabel = $(
         '.defra-search-results__item .govuk-body-s.defra-search-results__section'
@@ -329,21 +333,22 @@ describe('Search Input And Results Verification', () => {
       // Use single letter to avoid dropdown
       await searchInput.setValue('a')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('a')
 
       const firstLink = $('.defra-search-results__item h2 a')
       const href = await firstLink.getAttribute('href')
 
       await firstLink.click()
-      await browser.pause(500)
-
-      const currentUrl = await browser.getUrl()
 
       // Normalize both URLs - replace backslashes with forward slashes
       const normalizedHref = href.replaceAll('\\', '/')
-      const normalizedUrl = currentUrl.replaceAll('\\', '/')
-
-      expect(normalizedUrl).toContain(normalizedHref)
+      await browser.waitUntil(
+        async () =>
+          (await browser.getUrl())
+            .replaceAll('\\', '/')
+            .includes(normalizedHref),
+        { timeoutMsg: `Expected to navigate to ${normalizedHref}` }
+      )
     })
   })
 
@@ -359,7 +364,7 @@ describe('Search Input And Results Verification', () => {
 
       await searchInput.setValue('o')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('o')
 
       const source = await browser.getPageSource()
       const match = source.match(/<strong>(\d+)<\/strong>\s+results?\s+found/i)
@@ -376,7 +381,7 @@ describe('Search Input And Results Verification', () => {
 
       await searchInput.setValue('the')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('the')
 
       const results = await $$('.defra-search-results__item')
       expect(results.length).toBeLessThanOrEqual(20)
@@ -389,7 +394,7 @@ describe('Search Input And Results Verification', () => {
 
       await searchInput.setValue('o')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('o')
 
       const source = await browser.getPageSource()
       const match = source.match(/<strong>(\d+)<\/strong>\s+results?\s+found/i)
@@ -419,7 +424,7 @@ describe('Search Input And Results Verification', () => {
 
       await searchInput.setValue('service')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('service')
 
       const results = await $$('.defra-search-results__item')
       expect(results.length).toBeGreaterThan(0)
@@ -447,7 +452,7 @@ describe('Search Input And Results Verification', () => {
       // First search
       await searchInput.setValue('accessibility')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('accessibility')
 
       // Perform new search from results page
       searchInput = $('#defra-search')
@@ -456,7 +461,7 @@ describe('Search Input And Results Verification', () => {
       await searchInput.clearValue()
       await searchInput.setValue('security')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('security')
 
       // Verify new results loaded
       await expect(browser).toHaveUrl(/\/search.*q=security/i)
@@ -474,7 +479,7 @@ describe('Search Input And Results Verification', () => {
       // Use single letter - won't trigger autocomplete dropdown
       await searchInput.setValue('d')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('d')
 
       // Verify we're on search results page
       await expect(browser).toHaveUrl(/\/search/)
@@ -509,7 +514,7 @@ describe('Search Input And Results Verification', () => {
 
       await searchInput.setValue('accessibility')
       await searchButton.click()
-      await browser.pause(500)
+      await SearchPage.waitForResults('accessibility')
 
       const mainContent = $('main#main-content')
       await expect(mainContent).toBeDisplayed()

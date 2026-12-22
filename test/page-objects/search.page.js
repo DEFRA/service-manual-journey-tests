@@ -1,4 +1,4 @@
-import { $ } from '@wdio/globals'
+import { $, browser } from '@wdio/globals'
 
 import { Page } from '../page-objects/page'
 
@@ -21,6 +21,24 @@ class SearchPage extends Page {
 
   get firstResult() {
     return $('.defra-search-results__item a')
+  }
+
+  /**
+   * Wait until the results page for a query has finished loading.
+   * @param {string} query - the search term submitted
+   */
+  async waitForResults(query) {
+    await browser.waitUntil(
+      () =>
+        browser.execute(
+          (q) =>
+            globalThis.location.pathname === '/search' &&
+            new URLSearchParams(globalThis.location.search).get('q') === q &&
+            document.readyState === 'complete',
+          query
+        ),
+      { timeoutMsg: `Search results for "${query}" did not load` }
+    )
   }
 
   open(query = '') {

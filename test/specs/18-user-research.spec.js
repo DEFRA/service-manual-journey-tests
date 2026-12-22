@@ -25,7 +25,6 @@ describe('User Research Content Verification', () => {
       return true
     })
     if (errors.length > 0) {
-      // eslint-disable-next-line no-console
       console.error('Browser SEVERE logs:', errors)
     }
     expect(errors).toHaveLength(0)

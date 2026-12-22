@@ -38,11 +38,9 @@ describe('Home page', () => {
   it('Links should remain visible after scrolling the root page', async () => {
     // Scroll to bottom
     await browser.execute(() => window.scrollTo(0, document.body.scrollHeight))
-    await browser.pause(300)
 
     // Scroll back to top to make tiles visible
     await browser.execute(() => window.scrollTo(0, 0))
-    await browser.pause(300)
 
     // Now verify tiles are visible in viewport
     await expect(HomePage.serviceManualTile).toBeDisplayedInViewport()

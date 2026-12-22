@@ -34,7 +34,6 @@ class AccessibilityToolsPage extends Page {
         hrefs.push(h)
       } catch (err) {
         // ignore problematic link but continue
-        // eslint-disable-next-line no-console
         console.warn('failed to read link href', err)
       }
     }

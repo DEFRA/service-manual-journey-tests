@@ -28,7 +28,6 @@ describe('Service Assessments Verification', () => {
     })
     // If there are remaining SEVERE errors, surface them for debugging
     if (errors.length > 0) {
-      // eslint-disable-next-line no-console
       console.error('Browser SEVERE logs:', errors)
     }
     expect(errors).toHaveLength(0)
@@ -90,7 +89,6 @@ describe('Service Assessments Verification', () => {
         })
         done(res.status)
       } catch (err) {
-        /* eslint-disable-next-line no-console */
         console.warn('fetch failed while checking HTTP status:', err)
         done(-1)
       }
@@ -240,7 +238,6 @@ describe('Service Assessments Verification', () => {
           })
           done(res.status)
         } catch (err) {
-          /* eslint-disable-next-line no-console */
           console.warn('fetch failed:', err)
           done(-1)
         }
